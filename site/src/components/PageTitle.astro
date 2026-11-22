@@ -1,0 +1,22 @@
+---
+import { getNotes, sectionOf, formatDate } from '../lib/notes';
+
+const { entry } = Astro.locals.starlightRoute;
+const isArticle = entry.id.includes('/');
+const { sections } = await getNotes();
+const section = isArticle ? sectionOf(entry, sections) : undefined;
+const isSection = sections.some((s) => s.id === entry.id);
+const isHome = Astro.url.pathname === '/';
+---
+
+{isArticle && <a href="/articles/" class="jj-back">All articles</a>}
+{
+	isArticle && (
+		<div class="jj-meta">
+			{section && <a href={`/${section.id}/`}>{section.title}</a>}
+			{entry.data.date && <span>{formatDate(entry.data.date)}</span>}
+		</div>
+	)
+}
+<h1 id="_top" class:list={['jj-title', { 'sr-only': isHome }]}>{entry.data.title}</h1>
+{entry.data.description && !isSection && !isHome && <p class="jj-lede">{entry.data.description}</p>}

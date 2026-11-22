@@ -1,0 +1,17 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ArticleCards from '../components/ArticleCards.astro';
+import { getNotes } from '../lib/notes';
+
+const { articles, sections } = await getNotes();
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'All articles',
+		description: 'Everything published so far, newest first.',
+		template: 'splash',
+	}}
+>
+	<ArticleCards articles={articles} sections={sections} />
+</StarlightPage>

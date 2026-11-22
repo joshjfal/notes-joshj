@@ -1,0 +1,30 @@
+---
+import Default from '@astrojs/starlight/components/PageFrame.astro';
+import { Icon } from '@astrojs/starlight/components';
+---
+
+<Default>
+	<slot name="header" slot="header" />
+	<slot name="sidebar" slot="sidebar" />
+	<slot />
+	<footer class="jj-footer not-content">
+		<div class="jj-about">
+			<div class="jj-about-inner">
+			<img src="/josh.webp" alt="Josh Janisch" width="136" height="136" />
+			<div>
+				<h2>Technical Notes</h2>
+				<p>Notes from what I'm learning in Azure, AI and more. Mainly a reminder for me, but hopefully useful to a stranger too.</p>
+				<div class="jj-contact">
+					<span>Josh J</span>
+					<span class="jj-sep">|</span>
+					<span>Solution Architect</span>
+					<span class="jj-sep">|</span>
+					<a href="https://github.com/joshjfal" aria-label="GitHub"><Icon name="github" /></a>
+					<span class="jj-sep">|</span>
+					<a href="https://x.com/joshjfal" aria-label="X"><Icon name="x.com" /></a>
+				</div>
+			</div>
+			</div>
+		</div>
+	</footer>
+</Default>

@@ -1,0 +1,31 @@
+---
+import { formatDate, sectionOf, type Note, type Section } from '../lib/notes';
+
+interface Props {
+	articles: Note[];
+	sections: Section[];
+}
+const { articles, sections } = Astro.props;
+---
+
+{
+	articles.length === 0 ? (
+		<p class="jj-empty">No articles yet.</p>
+	) : (
+		<div class="jj-grid jj-articles not-content">
+			{articles.map((a) => {
+				const s = sectionOf(a, sections);
+				return (
+					<a class="jj-card jj-article-card" href={`/${a.id}/`}>
+						<span class="jj-card-meta">
+							{s && <span class="jj-tag">{s.title}</span>}
+							<span>{formatDate(a.data.date!)}</span>
+						</span>
+						<span class="jj-card-title">{a.data.title}</span>
+						{a.data.description && <span class="jj-card-text">{a.data.description}</span>}
+					</a>
+				);
+			})}
+		</div>
+	)
+}

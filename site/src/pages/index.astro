@@ -1,59 +1,69 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getCollection } from 'astro:content';
+import ArticleCards from '../components/ArticleCards.astro';
+import { getNotes } from '../lib/notes';
 
-const notes = (await getCollection('docs', ({ data }) => data.date && !(import.meta.env.PROD && data.draft)))
-	.sort((a, b) => b.data.date!.getTime() - a.data.date!.getTime())
-	.slice(0, 10);
-
-const formatDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const { articles, sections } = await getNotes();
 ---
 
 <StarlightPage
 	frontmatter={{
 		title: 'Technical Notes',
-		description: 'Technical notes and documentation on Azure and AI.',
+		description: 'Notes from what I’m learning in Azure, AI and more.',
 		template: 'splash',
-		hero: {
-			tagline: 'Practical notes from what I’m learning in Azure and AI.',
-			actions: [
-				{ text: 'Azure', link: '/azure/', icon: 'right-arrow' },
-				{ text: 'AI', link: '/ai/', icon: 'right-arrow', variant: 'minimal' },
-			],
-		},
 	}}
 >
-	<h2>Latest notes</h2>
-	<ul class="latest not-content">
-		{notes.map((n) => (
-			<li>
-				<a href={`/${n.id}/`}>{n.data.title}</a>
-				<time datetime={n.data.date!.toISOString()}>{formatDate(n.data.date!)}</time>
-				{n.data.description && <p>{n.data.description}</p>}
-			</li>
-		))}
-	</ul>
-</StarlightPage>
+	<section class="jj-intro not-content">
+		<h2 class="jj-hello">Hello <span aria-hidden="true">👋</span></h2>
+		<h3 class="jj-name">My name is <span>Josh</span></h3>
+		<p class="jj-role">A Solution Architect working across Business Central and Azure.</p>
+		<p>I design and run the platforms that keep business systems online and secure. Most of my time goes into <strong>Azure</strong>, <strong>Business Central</strong>, <strong>automation</strong> and building practical tools for real business problems.</p>
+		<p>AI is a big part of how I work now. I use LLMs to plan, build and test the tools I design, so I can focus on the problem and deliver faster.</p>
 
-<style>
-	.latest {
-		list-style: none;
-		padding: 0;
-	}
-	.latest li {
-		padding: 1rem 0;
-		border-bottom: 1px solid var(--sl-color-hairline);
-	}
-	.latest a {
-		font-weight: 600;
-		font-size: var(--sl-text-lg);
-	}
-	.latest time {
-		display: block;
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-3);
-	}
-	.latest p {
-		margin: 0.25rem 0 0;
-	}
-</style>
+		<h6 class="jj-label">Skills and experience</h6>
+		<div class="jj-skills">
+			<div>
+				<h4>Architecture</h4>
+				<p>Solution design across Azure and Business Central · Resilient, recoverable platforms · Security and cost control</p>
+			</div>
+			<div>
+				<h4>Automation and AI</h4>
+				<p>Scripting and API integration · Workflow automation · Building tools and virtual learning environments (VLEs) with AI agents</p>
+			</div>
+			<div>
+				<h4>Platforms</h4>
+				<p>Azure · Microsoft Entra ID · Business Central · Power Platform · SQL Server · Hyper-V</p>
+			</div>
+			<div>
+				<h4>Certifications</h4>
+				<p>Azure Solutions Architect Expert (AZ-305) · Azure Administrator (AZ-104) · ITIL Foundation</p>
+			</div>
+		</div>
+	</section>
+
+	<section id="categories" class="jj-section not-content">
+		<div class="jj-section-head">
+			<h2>Browse by category</h2>
+		</div>
+		<div class="jj-grid jj-categories">
+			{
+				sections.map((s) => (
+					<a class="jj-card jj-category-card" href={`/${s.id}/`}>
+						<span class="jj-card-title">{s.title}</span>
+						<span class="jj-card-text">
+							{s.count} {s.count === 1 ? 'article' : 'articles'}
+						</span>
+					</a>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="jj-section not-content">
+		<div class="jj-section-head">
+			<h2>Recent articles</h2>
+			<a href="/articles/">All articles</a>
+		</div>
+		<ArticleCards articles={articles.slice(0, 6)} sections={sections} />
+	</section>
+</StarlightPage>

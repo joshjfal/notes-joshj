@@ -1,0 +1,61 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import { Icon } from '@astrojs/starlight/components';
+import { getNotes } from '../lib/notes';
+
+const { sections } = await getNotes();
+const parts = Astro.url.pathname.split('/').filter(Boolean);
+const isSection = parts.length === 1 && sections.some((s) => s.id === parts[0]);
+const links = [
+	{ href: '/', label: 'Home', active: parts.length === 0 },
+	{ href: '/articles/', label: 'Articles', active: parts[0] === 'articles' || parts.length > 1 || isSection },
+];
+---
+
+<div class="jj-header">
+	<nav class="jj-nav" aria-label="Main">
+		<span class="jj-pill" aria-hidden="true"></span>
+		{
+			links.map((l, i) => (
+				<a href={l.href} aria-current={l.active ? 'page' : undefined} style={`view-transition-name: nav-link-${i}`}>
+					{l.label}
+				</a>
+			))
+		}
+	</nav>
+	<script is:inline>
+		(() => {
+			const nav = document.querySelector('.jj-nav');
+			const pill = nav.querySelector('.jj-pill');
+			const links = [...nav.querySelectorAll('a')];
+			const current = () =>
+				links.find((a) => location.pathname === '/' && location.hash && a.hash === location.hash) ??
+				links.find((a) => a.getAttribute('aria-current') === 'page');
+			const moveTo = (a, instant) => {
+				if (instant) pill.style.transition = 'none';
+				pill.style.opacity = a ? '1' : '0';
+				if (a) {
+					pill.style.width = a.offsetWidth + 'px';
+					pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+				}
+				if (instant) {
+					pill.getBoundingClientRect();
+					pill.style.transition = '';
+				}
+			};
+			moveTo(current(), true);
+			document.fonts?.ready.then(() => moveTo(current(), true));
+			addEventListener('resize', () => moveTo(current(), true));
+			nav.addEventListener('click', (e) => {
+				const a = e.target.closest('a');
+				if (a && a.pathname === location.pathname) moveTo(a);
+			});
+		})();
+	</script>
+	<div class="jj-actions">
+		<Search />
+		<a class="jj-icon-link" href="https://github.com/joshjfal" aria-label="GitHub">
+			<Icon name="github" size="1.2rem" />
+		</a>
+	</div>
+</div>
